@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Kraftwerk</title>
+    <style>
+      @font-face {
+        font-family: "Avenir";
+        src: url("./assets/avenir-regular.ttf") format("truetype");
+        font-weight: 400;
+      }
+
+      @font-face {
+        font-family: "Avenir";
+        src: url("./assets/avenir-heavy.ttf") format("truetype");
+        font-weight: 700;
+      }
+
+      @font-face {
+        font-family: "Warbler";
+        src: url("./assets/warbler-display-bold.otf") format("opentype");
+        font-weight: 700;
+      }
+
+      @font-face {
+        font-family: "Warbler Text";
+        src: url("./assets/warbler-text-regular.otf") format("opentype");
+        font-weight: 400;
+      }
+
+      :root {
+        --obsidian: #222121;
+        --bone: #f9feff;
+        --ash: #e2e7e9;
+        --gunmetal: #7b7b7c;
+        --verdant-iron: #48a14d;
+        --cobalt-dusk: #6577b3;
+        --burnt-crimson: #b33f40;
+        --border: var(--gunmetal);
+        --status: var(--gunmetal);
+        --shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--obsidian);
+        color: var(--bone);
+        font-family: "Avenir", "Avenir Next", Helvetica, Arial, sans-serif;
+      }
+
+      body[data-connection-state="disconnected"] {
+        --status: var(--gunmetal);
+      }
+
+      body[data-connection-state="connecting"] {
+        --status: var(--cobalt-dusk);
+      }
+
+      body[data-connection-state="connected"] {
+        --status: var(--verdant-iron);
+      }
+
+      body[data-connection-state="error"] {
+        --status: var(--burnt-crimson);
+      }
+
+      body[data-minimized="true"] {
+        overflow: hidden;
+      }
+
+      .shell {
+        position: relative;
+        min-height: 100vh;
+        padding: 14px;
+      }
+
+      .frame {
+        position: relative;
+        min-height: calc(100vh - 28px);
+        border: 1px solid rgba(249, 254, 255, 0.14);
+        border-left: 3px solid var(--status);
+        border-radius: 18px;
+        background: var(--obsidian);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        transition: border-color 160ms ease;
+      }
+
+      body[data-minimized="true"] .shell {
+        padding: 0;
+        min-height: 64px;
+      }
+
+      body[data-minimized="true"] .frame {
+        min-height: 64px;
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        border: 2px solid var(--status);
+        background: var(--obsidian);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+        cursor: pointer;
+      }
+
+      .chrome {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        padding: 14px 16px 12px;
+        border-bottom: 1px solid rgba(249, 254, 255, 0.1);
+      }
+
+      .brand {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        background: transparent;
+        border: 1px solid rgba(249, 254, 255, 0.12);
+      }
+
+      .brand-mark img {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
+      }
+
+      .brand-copy {
+        min-width: 0;
+        padding-right: 52px;
+      }
+
+      .eyebrow {
+        margin: 0 0 4px;
+        font-size: 9px;
+        line-height: 1.4;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ash);
+        opacity: 0.78;
+      }
+
+      .title {
+        margin: 0;
+        font-family: "Warbler", Georgia, serif;
+        max-width: 250px;
+        font-size: 22px;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        font-weight: 700;
+      }
+
+      .subtitle {
+        margin: 4px 0 0;
+        max-width: 220px;
+        color: rgba(249, 254, 255, 0.78);
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .controls {
+        display: flex;
+        gap: 4px;
+        flex-shrink: 0;
+        align-self: start;
+      }
+
+      .icon-button {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 1px solid rgba(249, 254, 255, 0.14);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--bone);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+      }
+
+      .icon-button:hover {
+        background: rgba(249, 254, 255, 0.04);
+        border-color: rgba(249, 254, 255, 0.24);
+      }
+
+      .icon-button:active {
+        transform: translateY(1px);
+      }
+
+      .content {
+        padding: 0;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 0;
+        padding: 0 18px;
+        border-bottom: 1px solid rgba(249, 254, 255, 0.1);
+      }
+
+      .tab {
+        appearance: none;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        color: rgba(249, 254, 255, 0.54);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 14px 0 12px;
+        margin-right: 22px;
+        cursor: pointer;
+      }
+
+      .tab.active {
+        color: var(--bone);
+        border-bottom-color: rgba(249, 254, 255, 0.88);
+      }
+
+      .tab-panels {
+        padding: 18px;
+        display: grid;
+        gap: 16px;
+      }
+
+      .tab-panel {
+        display: none;
+        gap: 16px;
+      }
+
+      .tab-panel.active {
+        display: grid;
+      }
+
+      .panel {
+        border: 1px solid rgba(249, 254, 255, 0.12);
+        border-radius: 16px;
+        background: transparent;
+        padding: 16px;
+      }
+
+      .panel-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .panel-title {
+        margin: 0;
+        font-family: "Warbler Text", Georgia, serif;
+        font-size: 18px;
+        line-height: 1.15;
+      }
+
+      .panel-note {
+        color: rgba(249, 254, 255, 0.56);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+      }
+
+      .status-card {
+        display: grid;
+        gap: 14px;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 7px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(249, 254, 255, 0.12);
+        background: transparent;
+        color: var(--bone);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--status);
+        box-shadow: none;
+      }
+
+      .status-message {
+        margin: 0;
+        color: rgba(249, 254, 255, 0.8);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .field-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(249, 254, 255, 0.64);
+      }
+
+      input {
+        width: 100%;
+        border: 1px solid rgba(249, 254, 255, 0.14);
+        border-radius: 12px;
+        background: transparent;
+        color: var(--bone);
+        padding: 12px 13px;
+        font: inherit;
+        font-size: 14px;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: rgba(249, 254, 255, 0.24);
+        box-shadow: none;
+      }
+
+      .button-row {
+        display: flex;
+        gap: 10px;
+      }
+
+      .button {
+        border: 1px solid rgba(249, 254, 255, 0.14);
+        border-radius: 12px;
+        padding: 12px 14px;
+        background: transparent;
+        color: var(--bone);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+      }
+
+      .button:hover {
+        background: rgba(249, 254, 255, 0.04);
+      }
+
+      .button:active {
+        transform: translateY(1px);
+      }
+
+      .button.primary,
+      .button.primary.connected {
+        background: transparent;
+        border-color: rgba(249, 254, 255, 0.18);
+      }
+
+      .button.ghost {
+        background: transparent;
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .meta-card {
+        padding: 12px;
+        border-radius: 12px;
+        background: transparent;
+        border: 1px solid rgba(249, 254, 255, 0.1);
+      }
+
+      .meta-label {
+        display: block;
+        margin-bottom: 4px;
+        color: rgba(249, 254, 255, 0.54);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .meta-value {
+        font-size: 13px;
+        color: var(--bone);
+        word-break: break-word;
+      }
+
+      .manifesto {
+        margin: 0;
+        color: rgba(249, 254, 255, 0.82);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .tagline {
+        margin: 12px 0 0;
+        font-family: "Warbler Text", Georgia, serif;
+        font-size: 17px;
+        color: var(--ash);
+      }
+
+      .progress {
+        display: grid;
+        gap: 10px;
+      }
+
+      .progress[hidden] {
+        display: none;
+      }
+
+      .progress-track {
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(249, 254, 255, 0.08);
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--bone);
+        transition: width 180ms ease;
+      }
+
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: rgba(249, 254, 255, 0.68);
+        font-size: 12px;
+      }
+
+      .minimized {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: inherit;
+      }
+
+      body[data-minimized="true"] .chrome,
+      body[data-minimized="true"] .content {
+        display: none;
+      }
+
+      body[data-minimized="true"] .minimized {
+        display: flex;
+      }
+
+      .minimized-button {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: transparent;
+        color: var(--bone);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+
+      .minimized-core {
+        display: grid;
+        gap: 6px;
+        justify-items: center;
+      }
+
+      .minimized-mark {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+      }
+
+      .minimized-mark img {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+      }
+
+      .minimized-label {
+        font-size: 9px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(249, 254, 255, 0.8);
+      }
+    </style>
+  </head>
+  <body data-connection-state="disconnected" data-minimized="false">
+    <div class="shell">
+      <div id="frame" class="frame">
+        <div class="chrome">
+          <div class="brand">
+            <div class="brand-mark">
+                <img
+                  class="brand-logo-image"
+                  alt="Kraftreich mark"
+                  src="data:image/png;base64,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"
+                />
+            </div>
+            <div class="brand-copy">
+              <p class="eyebrow">Aesthetic Fortress</p>
+              <h1 class="title">Kraftwerk</h1>
+              <p class="subtitle">
+                A disciplined bridge between command and canvas, built for dark precision.
+              </p>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button id="btn-minimize" class="icon-button" aria-label="Minimize plugin">−</button>
+            <button id="btn-close" class="icon-button" aria-label="Close plugin">×</button>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="tabs">
+            <button id="tab-connection" class="tab active">Connection</button>
+            <button id="tab-about" class="tab">About Us</button>
+          </div>
+
+          <div class="tab-panels">
+            <div id="panel-connection" class="tab-panel active">
+              <section class="panel status-card">
+                <div class="panel-heading">
+                  <h2 class="panel-title">Connection State</h2>
+                  <span id="panel-note" class="panel-note">Idle</span>
+                </div>
+
+                <div id="status-pill" class="status-pill">
+                  <span class="status-dot"></span>
+                  <span id="status-label">Disconnected</span>
+                </div>
+
+                <p id="connection-status" class="status-message">
+                  The bridge is dormant. Point the shell at your local WebSocket server to awaken the channel.
+                </p>
+
+                <div class="field-grid">
+                  <div>
+                    <label for="port">WebSocket Port</label>
+                    <input type="number" id="port" value="3055" min="1024" max="65535" />
+                  </div>
+
+                  <div class="button-row">
+                    <button id="btn-connect" class="button primary">Establish Link</button>
+                    <button id="btn-disconnect" class="button ghost">Sever Link</button>
+                  </div>
+                </div>
+
+                <div class="meta-grid">
+                  <div class="meta-card">
+                    <span class="meta-label">Channel</span>
+                    <span id="channel-value" class="meta-value">Not assigned</span>
+                  </div>
+                  <div class="meta-card">
+                    <span class="meta-label">Bridge</span>
+                    <span id="bridge-value" class="meta-value">ws://localhost:3055</span>
+                  </div>
+                </div>
+              </section>
+
+              <section id="progress-container" class="panel progress" hidden>
+                <div class="panel-heading">
+                  <h2 class="panel-title">Operational Pulse</h2>
+                  <span id="progress-status" class="panel-note">Idle</span>
+                </div>
+                <p id="progress-message" class="status-message">No operation in progress.</p>
+                <div class="progress-track">
+                  <div id="progress-bar" class="progress-bar"></div>
+                </div>
+                <div class="progress-meta">
+                  <span id="progress-stage">Awaiting command</span>
+                  <span id="progress-percentage">0%</span>
+                </div>
+              </section>
+            </div>
+
+            <div id="panel-about" class="tab-panel">
+              <section class="panel">
+                <div class="panel-heading">
+                  <h2 class="panel-title">About Us</h2>
+                  <span class="panel-note">Brand Statement</span>
+                </div>
+                <p class="manifesto">
+                  Kraftreich does not decorate the interface. It disciplines it. This shell exists to hold command,
+                  state, and silence in one place so the work can move without noise.
+                </p>
+                <p class="tagline">Light strikes only the deserving.</p>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div class="minimized">
+          <button id="minimized-toggle" class="minimized-button" aria-label="Expand plugin">
+            <div class="minimized-core">
+              <div class="minimized-mark">
+                <img
+                  class="brand-logo-image"
+                  alt=""
+                  src="data:image/png;base64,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"
+                />
+              </div>
+              <span class="status-dot"></span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const EMBEDDED_LOGO =
+        "data:image/png;base64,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";
+
+      const EXPANDED_SIZE = { width: 420, height: 620 };
+      const MINIMIZED_SIZE = { width: 64, height: 64 };
+
+      const state = {
+        connected: false,
+        connectionState: "disconnected",
+        socket: null,
+        serverPort: 3055,
+        pendingRequests: new Map(),
+        channel: null,
+        minimized: false,
+      };
+
+      const portInput = document.getElementById("port");
+      const connectionStatus = document.getElementById("connection-status");
+      const statusLabel = document.getElementById("status-label");
+      const panelNote = document.getElementById("panel-note");
+      const channelValue = document.getElementById("channel-value");
+      const bridgeValue = document.getElementById("bridge-value");
+      const connectButton = document.getElementById("btn-connect");
+      const disconnectButton = document.getElementById("btn-disconnect");
+      const minimizeButton = document.getElementById("btn-minimize");
+      const minimizedToggle = document.getElementById("minimized-toggle");
+      const closeButton = document.getElementById("btn-close");
+
+      const progressContainer = document.getElementById("progress-container");
+      const progressBar = document.getElementById("progress-bar");
+      const progressMessage = document.getElementById("progress-message");
+      const progressStatus = document.getElementById("progress-status");
+      const progressStage = document.getElementById("progress-stage");
+      const progressPercentage = document.getElementById("progress-percentage");
+      const tabs = document.querySelectorAll(".tab");
+      const panels = document.querySelectorAll(".tab-panel");
+
+      function activateTab(tabName) {
+        tabs.forEach((tab) => {
+          tab.classList.toggle("active", tab.id === `tab-${tabName}`);
+        });
+        panels.forEach((panel) => {
+          panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+        });
+      }
+
+      function postPluginMessage(pluginMessage) {
+        parent.postMessage({ pluginMessage }, "*");
+      }
+
+      function setConnectionAppearance(nextState, message) {
+        state.connectionState = nextState;
+        document.body.dataset.connectionState = nextState;
+
+        const labels = {
+          disconnected: "Disconnected",
+          connecting: "Connecting",
+          connected: "Connected",
+          error: "Error",
+        };
+
+        statusLabel.textContent = labels[nextState] || "Disconnected";
+        panelNote.textContent = labels[nextState] || "Idle";
+        connectionStatus.textContent = message;
+
+        connectButton.classList.toggle("connected", nextState === "connected");
+        connectButton.textContent = nextState === "connected" ? "Link Active" : "Establish Link";
+        connectButton.disabled = nextState === "connecting" || nextState === "connected";
+
+        disconnectButton.disabled = !state.socket && nextState !== "connected" && nextState !== "connecting";
+        portInput.disabled = nextState === "connecting" || nextState === "connected";
+        bridgeValue.textContent = `ws://localhost:${state.serverPort}`;
+        channelValue.textContent = state.channel || "Not assigned";
+      }
+
+      function updateConnectionStatus(status, message) {
+        state.connected = status === "connected";
+
+        const defaults = {
+          disconnected: "The bridge is dormant. Point the shell at your local WebSocket server to awaken the channel.",
+          connecting: "The shell is negotiating with the local bridge.",
+          connected: `The channel is live${state.channel ? ` under ${state.channel}` : ""}. Commands can now strike the canvas.`,
+          error: "The bridge refused the handshake. Inspect the local socket and try again.",
+        };
+
+        setConnectionAppearance(status, message || defaults[status] || defaults.disconnected);
+      }
+
+      function persistSettings() {
+        postPluginMessage({
+          type: "update-settings",
+          serverPort: state.serverPort,
+          minimized: state.minimized,
+        });
+      }
+
+      function setMinimized(minimized) {
+        state.minimized = minimized;
+        document.body.dataset.minimized = String(minimized);
+        postPluginMessage({
+          type: "resize-ui",
+          width: minimized ? MINIMIZED_SIZE.width : EXPANDED_SIZE.width,
+          height: minimized ? MINIMIZED_SIZE.height : EXPANDED_SIZE.height,
+          minimized,
+        });
+        persistSettings();
+      }
+
+      function generateId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function generateChannelName() {
+        const characters = "abcdefghijklmnopqrstuvwxyz0123456789";
+        let result = "";
+        for (let index = 0; index < 8; index += 1) {
+          result += characters.charAt(Math.floor(Math.random() * characters.length));
+        }
+        return result;
+      }
+
+      function disconnectFromServer(reason) {
+        if (state.socket) {
+          state.socket.close();
+          state.socket = null;
+        }
+
+        state.connected = false;
+        state.channel = null;
+        updateConnectionStatus("disconnected", reason || "The bridge has been released.");
+      }
+
+      async function connectToServer(port) {
+        if (state.connected || state.connectionState === "connecting") {
+          return;
+        }
+
+        try {
+          state.serverPort = port;
+          state.channel = null;
+          updateConnectionStatus("connecting", `Seeking the bridge at ws://localhost:${port}.`);
+
+          const wsUrl = `ws://localhost:${port}`;
+          state.socket = new WebSocket(wsUrl);
+
+          state.socket.onopen = () => {
+            state.channel = generateChannelName();
+            channelValue.textContent = state.channel;
+            bridgeValue.textContent = wsUrl;
+            state.socket.send(
+              JSON.stringify({
+                type: "join",
+                channel: state.channel.trim(),
+              })
+            );
+          };
+
+          state.socket.onmessage = (event) => {
+            try {
+              const data = JSON.parse(event.data);
+
+              if (data.type === "system" && data.message && data.message.result) {
+                updateConnectionStatus(
+                  "connected",
+                  `The bridge answered on port ${port}. Channel ${data.channel} is now under command.`
+                );
+                postPluginMessage({
+                  type: "notify",
+                  message: `Kraftwerk connected on port ${port} in channel ${data.channel}`,
+                });
+              } else if (data.type === "error") {
+                updateConnectionStatus("error", `Bridge error: ${data.message}`);
+                if (state.socket) {
+                  state.socket.close();
+                }
+              }
+
+              handleSocketMessage(data);
+            } catch (error) {
+              updateConnectionStatus("error", `Message parse failure: ${error.message || "Unknown error"}`);
+            }
+          };
+
+          state.socket.onclose = () => {
+            if (state.connectionState !== "error") {
+              disconnectFromServer("The bridge went silent.");
+            } else {
+              disconnectFromServer("The bridge terminated after an error.");
+            }
+          };
+
+          state.socket.onerror = () => {
+            updateConnectionStatus("error", `No bridge answered at ws://localhost:${state.serverPort}.`);
+            state.connected = false;
+          };
+        } catch (error) {
+          updateConnectionStatus("error", `Connection failure: ${error.message || "Unknown error"}`);
+        } finally {
+          persistSettings();
+        }
+      }
+
+      async function handleSocketMessage(payload) {
+        const data = payload.message;
+        if (!data) {
+          return;
+        }
+
+        if (data.id && state.pendingRequests.has(data.id)) {
+          const { resolve, reject } = state.pendingRequests.get(data.id);
+          state.pendingRequests.delete(data.id);
+
+          if (data.error) {
+            reject(new Error(data.error));
+          } else {
+            resolve(data.result);
+          }
+          return;
+        }
+
+        const commandName = data.command ?? data.tool;
+        if (commandName) {
+          try {
+            postPluginMessage({
+              type: "execute-command",
+              id: data.id,
+              command: commandName,
+              params: data.params,
+            });
+          } catch (error) {
+            sendErrorResponse(data.id, error.message || "Error executing command");
+          }
+        }
+      }
+
+      function sendSuccessResponse(id, result) {
+        if (!state.connected || !state.socket) {
+          return;
+        }
+
+        state.socket.send(
+          JSON.stringify({
+            id,
+            type: "message",
+            channel: state.channel,
+            message: { id, result },
+          })
+        );
+      }
+
+      function sendErrorResponse(id, errorMessage) {
+        if (!state.connected || !state.socket) {
+          return;
+        }
+
+        state.socket.send(
+          JSON.stringify({
+            id,
+            type: "message",
+            channel: state.channel,
+            message: {
+              id,
+              error: errorMessage,
+              result: {},
+            },
+          })
+        );
+      }
+
+      function updateProgressUI(progressData) {
+        progressContainer.hidden = false;
+
+        const progress = progressData.progress || 0;
+        progressBar.style.width = `${progress}%`;
+        progressPercentage.textContent = `${progress}%`;
+        progressMessage.textContent = progressData.message || "Operation in progress.";
+        progressStage.textContent = progressData.commandType || "Command";
+
+        if (progressData.status === "completed") {
+          progressStatus.textContent = "Completed";
+          setTimeout(() => {
+            progressContainer.hidden = true;
+          }, 4000);
+        } else if (progressData.status === "error") {
+          progressStatus.textContent = "Error";
+        } else if (progressData.status === "started") {
+          progressStatus.textContent = "Started";
+        } else {
+          progressStatus.textContent = "In Progress";
+        }
+      }
+
+      function sendProgressUpdateToServer(progressData) {
+        if (!state.connected || !state.socket) {
+          return;
+        }
+
+        state.socket.send(
+          JSON.stringify({
+            id: progressData.commandId,
+            type: "progress_update",
+            channel: state.channel,
+            message: {
+              id: progressData.commandId,
+              type: "progress_update",
+              data: progressData,
+            },
+          })
+        );
+      }
+
+      connectButton.addEventListener("click", () => {
+        const port = Number.parseInt(portInput.value, 10) || 3055;
+        connectToServer(port);
+      });
+
+      disconnectButton.addEventListener("click", () => {
+        updateConnectionStatus("disconnected", "The bridge has been released by command.");
+        disconnectFromServer("The bridge has been released by command.");
+      });
+
+      minimizeButton.addEventListener("click", () => {
+        setMinimized(true);
+      });
+
+      minimizedToggle.addEventListener("click", () => {
+        setMinimized(false);
+      });
+
+      closeButton.addEventListener("click", () => {
+        postPluginMessage({ type: "close-plugin" });
+      });
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activateTab(tab.id.replace("tab-", ""));
+        });
+      });
+
+      window.onmessage = (event) => {
+        const message = event.data.pluginMessage;
+        if (!message) {
+          return;
+        }
+
+        switch (message.type) {
+          case "init-settings":
+            if (message.settings) {
+              if (message.settings.serverPort) {
+                state.serverPort = message.settings.serverPort;
+                portInput.value = String(message.settings.serverPort);
+                bridgeValue.textContent = `ws://localhost:${state.serverPort}`;
+              }
+              if (typeof message.settings.minimized === "boolean") {
+                state.minimized = message.settings.minimized;
+                document.body.dataset.minimized = String(state.minimized);
+                if (state.minimized) {
+                  setMinimized(true);
+                }
+              }
+            }
+            break;
+          case "connection-status":
+            updateConnectionStatus(message.connected ? "connected" : "disconnected", message.message);
+            break;
+          case "auto-connect":
+            connectButton.click();
+            break;
+          case "auto-disconnect":
+            disconnectButton.click();
+            break;
+          case "command-result":
+            sendSuccessResponse(message.id, message.result);
+            break;
+          case "command-error":
+            sendErrorResponse(message.id, message.error);
+            break;
+          case "command-progress":
+            updateProgressUI(message);
+            sendProgressUpdateToServer(message);
+            break;
+        }
+      };
+
+      updateConnectionStatus("disconnected");
+    </script>
+  </body>
+</html>

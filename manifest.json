@@ -1,0 +1,13 @@
+{
+  "name": "Kraftwerk",
+  "id": "com.kraftreich.kraftwerk",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "reasoning": "Kraftwerk uses a local websocket relay for plugin-to-MCP-server transport.",
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:3055", "ws://localhost:3055"]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "kraftwerk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Figma plugin and local MCP bridge for design automation workflows.",
+  "type": "module",
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "dev": "node ./scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "socket": "node ./scripts/socket-server.mjs",
+    "server": "node ./dist/server.js"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.117.0",
+    "@types/node": "^24.4.0",
+    "@types/ws": "^8.18.1",
+    "esbuild": "^0.25.4",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.13.1",
+    "uuid": "^11.1.0",
+    "zod": "^3.25.76",
+    "ws": "^8.18.3"
+  }
+}
